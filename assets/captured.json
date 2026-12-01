@@ -1,8 +1,8 @@
 {
-  "captured_at": "2026-11-30T03:35:06.570050+00:00",
+  "captured_at": "2026-12-01T10:59:12.575070+00:00",
   "index_version": "v5.0.2",
   "sha256": {
-    "intelligence-vs-cost.png": "c7013bc03aa728fb70a02b720e9e893c58161293d110d0f9d6c1dd2715d4697b",
-    "capability-index-comparison.png": "9ff3d7a90fd8dbbfed696f10c828c2cdbfa83df7828d22a251ab45a0a7c49090"
+    "intelligence-vs-cost.png": "bec7906ab7dcffa105d7de0501b199e26b6e1592b4f6cca8a63c1075e7bfd63d",
+    "capability-index-comparison.png": "0ac27108382aa39e4731fc460afd49957659ad9e2e3a753dcf337199cfa6ebf8"
   }
 }

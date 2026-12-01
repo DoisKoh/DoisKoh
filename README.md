@@ -14,6 +14,6 @@ Source: [Artificial Analysis](https://artificialanalysis.ai/#capability-index-co
 
 <!-- chart-updated -->
 
-_Captured: 2026-11-30 UTC_
+_Captured: 2026-12-01 UTC_
 
 <!-- /chart-updated -->
