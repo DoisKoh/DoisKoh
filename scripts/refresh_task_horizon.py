@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, TypedDict
@@ -21,6 +22,7 @@ DOWNLOAD = "th-trends-separate-task-sets-p80.json"
 SUITE = "TH2 (Verifiable)"
 IMAGE = "task-horizon.png"
 DATA = "task-horizon.json"
+TABLE = "task-horizon.md"
 STAMP = re.compile(r"<!-- task-horizon-updated -->.*?<!-- /task-horizon-updated -->", re.DOTALL)
 REPORT_URL = re.compile(r"https://metr\.org/blog/\d{4}-\d{1,2}-\d{1,2}-[a-z0-9-]+/")
 ASSET_URL = re.compile(r"https://metr\.org/assets/images/[a-z0-9-]+/[a-z0-9-]+\.json")
@@ -200,23 +202,80 @@ def require_fresh(next_snapshot: dict[str, Any], current: dict[str, Any]) -> Non
     ):
         raise ValueError("METR report or newest model predates the published chart")
 
+    if next_snapshot["report"] == current["report"]:
+        previous = {(row["model"], row["released"]) for row in current["models"]}
+        present = {(row["model"], row["released"]) for row in next_snapshot["models"]}
+        missing = ", ".join(f"{name} ({released})" for name, released in sorted(previous - present))
+        if missing:
+            raise ValueError(f"METR report omitted previously published models: {missing}")
+
+
+def markdown_text(value: str) -> str:
+    return re.sub(r"([\\`*_\[\]|~])", r"\\\1", escape(value, quote=False))
+
+
+def point_summary(row: Model) -> str:
+    minutes = row["horizon_minutes"]
+    if minutes < 1:
+        duration = f"{minutes * 60:.2g} seconds"
+    elif minutes < 60:
+        duration = f"{minutes:.2g} minutes"
+    else:
+        duration = f"{minutes / 60:.1f} hours"
+    return f"{duration} ({markdown_text(row['model'])})"
+
+
+def model_table(models: list[Model], report: str, published: str) -> str:
+    lines = [
+        "# AI Task Horizon by model",
+        "",
+        "Estimates and 80% confidence intervals are in minutes of human task time.",
+        f"[METR report]({report}) · Data updated {published}.",
+        "",
+        "| Model | Release date | Estimate (min) | 80% confidence interval (min) |",
+        "| --- | --- | ---: | ---: |",
+    ]
+    for row in models:
+        estimate = row["horizon_minutes"]
+        low, high = row["horizon_minutes_low_80"], row["horizon_minutes_high_80"]
+        lines.append(
+            f"| {markdown_text(row['model'])} | {row['released']} | {estimate} | {low}–{high} |"
+        )
+    return "\n".join(lines) + "\n"
+
 
 def write_bundle(root: Path, snapshot: dict[str, Any], chart: bytes) -> None:
     readme = root / "README.md"
     previous = readme.read_text()
     if len(STAMP.findall(previous)) != 1:
         raise ValueError("README must contain exactly one task-horizon caption marker")
+    models: list[Model] = snapshot["models"]
+    report = snapshot["report"]
+    published = snapshot["published"]
+    highest = max(models, key=lambda row: row["horizon_minutes"])
     caption = (
-        "Estimated human task duration at 80% AI success on verifiable TH2 tasks. "
-        f"[METR]({snapshot['report']}) · Data updated {snapshot['published']}."
+        f"[METR]({report}) estimates human task duration at 80% AI success from model runs "
+        "on verifiable TH2 tasks. METR uses mostly estimated human task times and includes short "
+        "TH1.1 tasks to constrain the fit. "
+        f"Data updated {published}."
+    )
+    summary = (
+        f"The earliest estimate is {point_summary(models[0])} and the latest is "
+        f"{point_summary(models[-1])}. The highest is {point_summary(highest)}. "
+        f"[Model estimates and confidence intervals](assets/{TABLE})."
     )
     updated = STAMP.sub(
-        f"<!-- task-horizon-updated -->\n\n{caption}\n\n<!-- /task-horizon-updated -->", previous
+        lambda _: (
+            f"<!-- task-horizon-updated -->\n\n{caption}\n\n{summary}\n\n"
+            "<!-- /task-horizon-updated -->"
+        ),
+        previous,
     )
     validate_png(chart)
     assets = root / "assets"
     (assets / IMAGE).write_bytes(chart)
     (assets / DATA).write_text(json.dumps(snapshot, indent=2) + "\n")
+    (assets / TABLE).write_text(model_table(models, report, published))
     readme.write_text(updated)
 
 

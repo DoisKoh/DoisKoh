@@ -33,7 +33,7 @@ def render(models: list[Model]) -> bytes:
             "text.usetex": False,
             "text.parse_math": False,
             "font.family": "DejaVu Sans",
-            "font.size": 16,
+            "font.size": 24,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.edgecolor": "#c8ccd4",
@@ -43,16 +43,16 @@ def render(models: list[Model]) -> bytes:
             "ytick.color": "#49515e",
         }
     ):
-        figure = Figure(figsize=(11.2, 6.4), dpi=220, facecolor="white")
+        figure = Figure(figsize=(8, 7.5), dpi=220, facecolor="white")
         FigureCanvasAgg(figure)
-        axes = figure.add_axes((0.145, 0.174, 0.815, 0.590))
+        axes = figure.add_axes((0.20, 0.22, 0.70, 0.46))
         frontier = [row for row in models if row["frontier"]]
         axes.plot(
             [plot_date(row["released"]) for row in frontier],
             [row["horizon_minutes"] / 60 for row in frontier],
             color="#626b77",
             linestyle=":",
-            linewidth=1.8,
+            linewidth=2.4,
             label="METR frontier",
         )
 
@@ -62,42 +62,42 @@ def render(models: list[Model]) -> bytes:
                 plot_models(axes, rows, label, color)
 
         axes.set_yscale("log")
-        axes.yaxis.set_major_locator(ticker.LogLocator(base=2, numticks=9))
+        axes.yaxis.set_major_locator(ticker.LogLocator(base=2, numticks=7))
         axes.yaxis.set_major_formatter(ticker.FuncFormatter(format_duration))
         axes.yaxis.set_minor_locator(ticker.NullLocator())
         axes.yaxis.grid(color="#e6e9ee", linewidth=0.8)
         axes.set_axisbelow(True)
-        locator = dates.AutoDateLocator(minticks=4, maxticks=5)  # type: ignore[no-untyped-call]
+        locator = dates.AutoDateLocator(minticks=3, maxticks=4)  # type: ignore[no-untyped-call]
         axes.xaxis.set_major_locator(locator)
-        formatter = dates.DateFormatter("%b %Y")  # type: ignore[no-untyped-call]
+        formatter = dates.DateFormatter("%b '%y")  # type: ignore[no-untyped-call]
         axes.xaxis.set_major_formatter(formatter)
         axes.set_xlabel("Model release date", labelpad=12)
         axes.set_ylabel("Human task duration", labelpad=10)
         axes.margins(x=0.08, y=0.08)
         axes.legend(
             loc="lower left",
-            bbox_to_anchor=(-0.01, 1.025),
-            ncol=4,
+            bbox_to_anchor=(0.04, 0.69),
+            bbox_transform=figure.transFigure,
+            ncol=2,
             frameon=False,
             borderaxespad=0,
-            fontsize=14,
+            fontsize=23,
         )
-        figure.text(0.035, 0.93, "AI Task Horizon", family="DejaVu Serif", size=28, color="#20232a")
+        figure.text(0.042, 0.93, "AI Task Horizon", family="DejaVu Serif", size=36, color="#20232a")
         figure.text(
-            0.035,
-            0.87,
-            "80% success · METR Time Horizon 2 (verifiable tasks)",
-            size=16,
+            0.042,
+            0.86,
+            "80% success · METR TH2 verifiable",
+            size=24,
             color="#49515e",
         )
         figure.text(
-            0.035,
-            0.036,
-            "Each dot is a model. Bars show 80% confidence intervals.",
-            size=12,
+            0.042,
+            0.046,
+            "Bars show 80% confidence intervals",
+            size=23,
             color="#49515e",
         )
-        figure.text(0.96, 0.036, "Data: METR", size=12, color="#49515e", ha="right")
         output = BytesIO()
         figure.savefig(output, format="png", metadata={"Software": "DoisKoh profile charts"})
         return output.getvalue()
@@ -120,9 +120,9 @@ def plot_models(axes: Axes, rows: list[Model], label: str, color: str) -> None:
         ],
         fmt="o",
         color=color,
-        elinewidth=1.05,
-        capsize=3,
-        markersize=6,
+        elinewidth=1.6,
+        capsize=4,
+        markersize=8,
         label=label,
         zorder=3,
     )

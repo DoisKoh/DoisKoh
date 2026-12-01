@@ -2,11 +2,13 @@
 
 ## AI Task Horizon
 
-![METR's 80% task horizon by model release date on verifiable TH2 tasks, with model estimates and 80% confidence intervals.](assets/task-horizon.png)
+![METR's 80% task horizon by model release date. A text summary and model table follow.](assets/task-horizon.png)
 
 <!-- task-horizon-updated -->
 
-Estimated human task duration at 80% AI success on verifiable TH2 tasks. [METR](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) · Data updated 2026-11-20.
+[METR](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) estimates human task duration at 80% AI success from model runs on verifiable TH2 tasks. METR uses mostly estimated human task times and includes short TH1.1 tasks to constrain the fit. Data updated 2026-11-20.
+
+The earliest estimate is 12 minutes (Claude Opus 4.6) and the latest is 3.0 hours (Claude Opus 5.5). The highest is 5.4 hours (GPT-6 Astra). [Model estimates and confidence intervals](assets/task-horizon.md).
 
 <!-- /task-horizon-updated -->
 

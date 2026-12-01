@@ -18,7 +18,7 @@ series. A point is the estimated human task duration at which a model succeeds
 80% of the time. The horizontal axis is model release date. The dotted line
 connects METR's frontier points and the bars show the published 80% confidence
 intervals. METR included TH1.1 tasks under ten minutes to constrain the fit.
-Most TH2 human baselines are researchers' estimates. The current source is [METR's November 2026 capability update,
+Most TH2 human task durations are researchers' estimates. The current source is [METR's November 2026 capability update,
 figure 28](https://metr.org/blog/2026-11-20-q4-2026-capability-update/#80-time-horizon).
 The profile chart redraws attributed numeric results from
 [METR's figure JSON](https://metr.org/assets/images/q4-2026-capability-update/1dfa453dcd603b2d.json).
@@ -32,11 +32,16 @@ selected report. The [retired TH1.1 series](https://metr.org/time-horizons/)
 used a different suite. Review a future change in metric or download format
 before adopting it.
 
-`assets/task-horizon.json` stores the selected model rows, source URLs, publication and retrieval times,
-and chart checksum. The script validates the task suite, dates,
+`assets/task-horizon.json` stores the selected model rows, source URLs, publication
+and retrieval times, and chart checksum. The same snapshot generates the
+README summary and `assets/task-horizon.md`, which lists every model, release
+date, estimate and confidence interval in text. The script validates the task suite, dates,
 durations, and confidence intervals before rendering. Publication checks the
 bundle again against the current `main` snapshot. An invalid download,
-corrupt bundle, or older report, model, or retrieval time fails the job. When METR has
+corrupt bundle, or older report, model, or retrieval time fails the job.
+An update to the same report must retain every published model and release
+date. If METR intentionally removes or renames one, confirm the correction
+with the source and update the snapshot through a PR. When METR has
 no new compatible results, the chart and date stay as published. A newer
 capability-update post without the expected figure link fails with the report
 URL so the maintainer can inspect the source.
@@ -68,9 +73,9 @@ old job retry cannot roll the profile back after a newer refresh succeeds.
 
 The two capture jobs have read-only repository permissions and no stored checkout
 credentials. A source failure leaves its capture job red and the other source's
-capture can proceed. A separate publishing job downloads successful bundles,
-validates them again, and commits the chart images, metadata, and the corresponding
-README dates. The index version remains in `assets/captured.json`. It
+capture can proceed. A separate publishing job downloads and validates each
+successful bundle independently. It commits the valid chart files and README
+captions, then reports any download or validation failure in Actions. The index version remains in `assets/captured.json`. It
 checks out the latest `main` and uses a normal push, so concurrent changes cannot
 be overwritten. Pull request runs verify and capture a preview artifact; they
 never publish.

@@ -14,6 +14,7 @@ from scripts.refresh_task_horizon import (
     DOWNLOAD,
     IMAGE,
     SUITE,
+    TABLE,
     publish,
     refresh,
     source_from_feed,
@@ -49,7 +50,7 @@ class TaskHorizonTests(unittest.TestCase):
         self.root = Path(directory.name)
         assets = self.root / "assets"
         assets.mkdir()
-        self.files = [self.root / "README.md", assets / DATA, assets / IMAGE]
+        self.files = [self.root / "README.md", assets / DATA, assets / IMAGE, assets / TABLE]
         shutil.copy(ROOT / "assets/intelligence-vs-cost.png", self.files[2])
         self.files[0].write_text(
             "<!-- task-horizon-updated -->original<!-- /task-horizon-updated -->"
@@ -74,6 +75,7 @@ class TaskHorizonTests(unittest.TestCase):
             "sha256": hashlib.sha256(self.files[2].read_bytes()).hexdigest(),
         }
         self.files[1].write_text(json.dumps(self.current))
+        self.files[3].write_text("Original text table\n")
         self.original = [path.read_bytes() for path in self.files]
 
     def assert_unchanged(self) -> None:
@@ -123,6 +125,18 @@ class TaskHorizonTests(unittest.TestCase):
                 refresh(self.root)
             self.assert_unchanged()
 
+    def test_partial_refresh_cannot_drop_a_model_from_the_same_report(self) -> None:
+        self.current["models"].pop(0)
+        with (
+            patch(
+                "scripts.refresh_task_horizon.download",
+                side_effect=[feed(), self.upstream_figure()],
+            ),
+            self.assertRaisesRegex(ValueError, "omitted previously published models"),
+        ):
+            refresh(self.root)
+        self.assert_unchanged()
+
     def test_successful_refresh_publishes_source_date_and_model(self) -> None:
         self.current["models"].append(
             {
@@ -141,6 +155,11 @@ class TaskHorizonTests(unittest.TestCase):
             refresh(self.root)
         self.assertIn("Data updated 2026-11-24.", self.files[0].read_text())
         self.assertIn("New model", self.files[1].read_text())
+        self.assertIn(f"](assets/{TABLE})", self.files[0].read_text())
+        self.assertIn("mostly estimated human task times", self.files[0].read_text())
+        self.assertIn("short TH1.1 tasks", self.files[0].read_text())
+        self.assertIn("latest is 1.2 hours (New model)", self.files[0].read_text())
+        self.assertIn("| New model | 2026-11-23 | 70.0 | 35.0–140.0 |", self.files[3].read_text())
         self.assertNotEqual(self.files[2].read_bytes(), self.original[2])
 
     def test_publish_updates_only_the_horizon_caption(self) -> None:
@@ -153,6 +172,16 @@ class TaskHorizonTests(unittest.TestCase):
         publish(capture, self.root)
         self.assertIn(f"Data updated {PUBLISHED}.", self.files[0].read_text())
         self.assertTrue(self.files[0].read_text().endswith(aa_stamp))
+
+    def test_partial_artifact_cannot_replace_a_published_bundle(self) -> None:
+        capture = self.root / "capture"
+        capture.mkdir()
+        (capture / IMAGE).write_bytes(self.original[2])
+        self.current["models"].pop(0)
+        (capture / DATA).write_text(json.dumps(self.current))
+        with self.assertRaisesRegex(ValueError, "omitted previously published models"):
+            publish(capture, self.root)
+        self.assert_unchanged()
 
     def test_publish_rejects_regressions_and_checksum_mismatch(self) -> None:
         capture = self.root / "capture"
