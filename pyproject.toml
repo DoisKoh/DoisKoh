@@ -2,7 +2,7 @@
 name = "doiskoh-profile"
 version = "0.0.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["matplotlib==3.11.2"]
 
 [dependency-groups]
 dev = ["mypy==1.18.2", "ruff==0.14.5"]

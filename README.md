@@ -1,5 +1,15 @@
 # You Have No Chance To Survive Make Your Time
 
+## AI Task Horizon
+
+![METR's 80% task horizon by model release date on verifiable TH2 tasks, with model estimates and 80% confidence intervals.](assets/task-horizon.png)
+
+<!-- task-horizon-updated -->
+
+Estimated human task duration at 80% AI success on verifiable TH2 tasks. [METR](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) · Data updated 2026-11-20.
+
+<!-- /task-horizon-updated -->
+
 ## Intelligence Index vs. Cost per Task
 
 [![Artificial Analysis Intelligence Index vs. Cost per Task, with the Pareto line showing the intelligence and cost frontier.](assets/intelligence-vs-cost.png)](https://artificialanalysis.ai/#intelligence-index-vs-cost-per-task-chart)

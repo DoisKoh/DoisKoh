@@ -1,0 +1,98 @@
+{
+  "published": "2026-11-20",
+  "report": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/",
+  "figure": "https://metr.org/assets/images/q4-2026-capability-update/1dfa453dcd603b2d.json",
+  "suite": "TH2 (Verifiable)",
+  "models": [
+    {
+      "model": "Claude Opus 4.6",
+      "released": "2026-02-05",
+      "frontier": true,
+      "horizon_minutes": 11.8671,
+      "horizon_minutes_low_80": 7.78818,
+      "horizon_minutes_high_80": 40.4216
+    },
+    {
+      "model": "GPT-5.4",
+      "released": "2026-03-05",
+      "frontier": true,
+      "horizon_minutes": 20.0735,
+      "horizon_minutes_low_80": 11.6964,
+      "horizon_minutes_high_80": 65.6538
+    },
+    {
+      "model": "Claude Opus 4.7",
+      "released": "2026-04-16",
+      "frontier": true,
+      "horizon_minutes": 37.2953,
+      "horizon_minutes_low_80": 21.5883,
+      "horizon_minutes_high_80": 111.965
+    },
+    {
+      "model": "GPT-5.5",
+      "released": "2026-04-23",
+      "frontier": true,
+      "horizon_minutes": 99.752,
+      "horizon_minutes_low_80": 29.2739,
+      "horizon_minutes_high_80": 258.073
+    },
+    {
+      "model": "Claude Opus 4.8",
+      "released": "2026-05-28",
+      "frontier": false,
+      "horizon_minutes": 55.718,
+      "horizon_minutes_low_80": 27.3655,
+      "horizon_minutes_high_80": 132.107
+    },
+    {
+      "model": "Claude Fable 5",
+      "released": "2026-06-09",
+      "frontier": true,
+      "horizon_minutes": 119.269,
+      "horizon_minutes_low_80": 44.1327,
+      "horizon_minutes_high_80": 270.066
+    },
+    {
+      "model": "GPT-5.6 Sol",
+      "released": "2026-07-09",
+      "frontier": false,
+      "horizon_minutes": 23.1111,
+      "horizon_minutes_low_80": 18.7937,
+      "horizon_minutes_high_80": 411.755
+    },
+    {
+      "model": "Claude Opus 5",
+      "released": "2026-07-24",
+      "frontier": true,
+      "horizon_minutes": 180.347,
+      "horizon_minutes_low_80": 110.068,
+      "horizon_minutes_high_80": 474.655
+    },
+    {
+      "model": "Claude Fable 5.1",
+      "released": "2026-09-01",
+      "frontier": true,
+      "horizon_minutes": 189.436,
+      "horizon_minutes_low_80": 107.191,
+      "horizon_minutes_high_80": 596.349
+    },
+    {
+      "model": "GPT-6 Astra",
+      "released": "2026-09-03",
+      "frontier": true,
+      "horizon_minutes": 326.279,
+      "horizon_minutes_low_80": 128.227,
+      "horizon_minutes_high_80": 1012.59
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "released": "2026-09-22",
+      "frontier": false,
+      "horizon_minutes": 182.541,
+      "horizon_minutes_low_80": 83.7581,
+      "horizon_minutes_high_80": 648.155
+    }
+  ],
+  "fetched_at": "2026-12-01T07:27:55.108984+00:00",
+  "sha256": "2da896b2da57016e9a5c2255b2b6ecad8933b5bef89ed2877304929fbc0eb634"
+}
