@@ -1,19 +1,3 @@
-# You Have No Chance To Survive Make Your Time
+# What do I actually do all day?
 
-## Intelligence Index vs. Cost per Task
-
-[![Artificial Analysis Intelligence Index vs. Cost per Task, with the Pareto line showing the intelligence and cost frontier.](assets/intelligence-vs-cost.png)](https://artificialanalysis.ai/#intelligence-index-vs-cost-per-task-chart)
-
-Source: [Artificial Analysis](https://artificialanalysis.ai/#intelligence-index-vs-cost-per-task-chart)
-
-## Capability Index Comparison
-
-[![Artificial Analysis Capability Index Comparison, showing model ranks across Finance and Accounting, Strategy and Operations, Legal, Healthcare and Medical, Engineering, and Economics.](assets/capability-index-comparison.png)](https://artificialanalysis.ai/#capability-index-comparison-chart)
-
-Source: [Artificial Analysis](https://artificialanalysis.ai/#capability-index-comparison-chart)
-
-<!-- chart-updated -->
-
-_Captured: 2026-12-01 UTC_
-
-<!-- /chart-updated -->
+![Jarred Sumner at AI Engineer Code Summit. His slide asks “What do I actually do all day?” and lists “continue” 34×, “hows” 32×, “commit” 9×, “sounds good” 9×, and “laptop died please resume” 3×. About 5,500 messages in 46 days.](assets/what-do-i-actually-do-all-day.png)
