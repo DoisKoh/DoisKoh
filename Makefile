@@ -16,4 +16,5 @@ test:
 check: lint typecheck format-check test
 
 refresh:
+	uv run --locked python -m scripts.refresh_task_horizon
 	python3 scripts/refresh_chart.py

@@ -2,7 +2,8 @@ name: Refresh AI charts
 
 on:
   schedule:
-    - cron: '17 22 * * *' # 06:17 Singapore time
+    - cron: '17 22 * * 1-6' # 06:17 Singapore time, Artificial Analysis only
+    - cron: '17 22 * * 0' # Monday 06:17 Singapore time, both sources
   workflow_dispatch:
   pull_request:
 
@@ -67,9 +68,36 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  horizon:
+    needs: verify
+    if: github.event_name != 'schedule' || github.event.schedule == '17 22 * * 0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: '0.9.3'
+          python-version: '3.12'
+      - name: Refresh the METR task horizon
+        run: uv run --locked --no-dev python -m scripts.refresh_task_horizon
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: task-horizon
+          path: |
+            assets/task-horizon.png
+            assets/task-horizon.json
+            assets/task-horizon.md
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
-    needs: capture
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [capture, horizon]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && (needs.capture.result == 'success' || needs.horizon.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -79,15 +107,35 @@ jobs:
         with:
           ref: main
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        id: aa_download
+        if: needs.capture.result == 'success'
+        continue-on-error: true
         with:
           name: ai-charts
           path: ${{ runner.temp }}/chart
-      - name: Validate and publish the charts and capture metadata
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        id: metr_download
+        if: needs.horizon.result == 'success'
+        continue-on-error: true
+        with:
+          name: task-horizon
+          path: ${{ runner.temp }}/horizon
+      - name: Prepare each downloaded bundle
+        id: prepare
         env:
-          CHART_PATH: ${{ runner.temp }}/chart
+          AA_ARTIFACT: ${{ steps.aa_download.outcome == 'success' && format('{0}/chart', runner.temp) || '' }}
+          METR_ARTIFACT: ${{ steps.metr_download.outcome == 'success' && format('{0}/horizon', runner.temp) || '' }}
         run: |
-          python3 scripts/refresh_chart.py --publish "$CHART_PATH"
-          git add -- assets/intelligence-vs-cost.png assets/capability-index-comparison.png assets/captured.json README.md
+          status=0
+          python3 -m scripts.prepare_chart_publication || status=$?
+          case "$status" in
+            0|2) echo "status=$status" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+      - name: Publish the validated changes
+        run: |
+          git add -- README.md assets/intelligence-vs-cost.png assets/capability-index-comparison.png
+          git add -- assets/captured.json assets/task-horizon.png assets/task-horizon.json assets/task-horizon.md
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -95,3 +143,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'chore(profile): refresh AI charts'
           git push origin HEAD:main
+      - name: Report artifact failures
+        if: >-
+          !cancelled() && (steps.aa_download.outcome == 'failure'
+          || steps.metr_download.outcome == 'failure' || steps.prepare.outputs.status == '2')
+        run: |
+          echo "::error::One or more chart artifacts failed download or validation. Check the earlier steps."
+          exit 1
