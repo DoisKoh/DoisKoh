@@ -1,0 +1,31 @@
+name: Verify profile
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: '0.9.3'
+          python-version: '3.12'
+      - name: Install workflow validator
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Check Python and workflow
+        run: |
+          actionlint_bin="$(go env GOPATH)/bin"
+          export PATH="$actionlint_bin:$PATH"
+          make check
